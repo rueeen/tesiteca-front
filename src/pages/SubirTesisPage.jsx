@@ -1,3 +1,4 @@
+import { PERIODOS } from "../utils/periodos";
 import ResumenTesis from "../components/ResumenTesis";
 import SelectSede from "../components/SelectSede";
 import { normalizarResumen } from "../utils/texto";
@@ -57,7 +58,7 @@ export default function SubirTesisPage() {
       tipo: "",
       carrera: carreraFija ? String(usuario.carrera?.id ?? "") : "",
       anio: new Date().getFullYear(),
-      periodo: "1",
+      periodo: PERIODOS[0].id,
       sede: String(usuario.sede?.id || ""),
       profesor_guia: "",
       resumen: "",
@@ -123,7 +124,7 @@ export default function SubirTesisPage() {
             tipo: data.tipo.id,
             carrera: String(data.carrera.id),
             profesor_guia: data.profesor_guia,
-            periodo: String(data.periodo.id),
+            periodo: String(data.periodo?.id ?? ""),
             sede: String(data.sede?.id || ""),
             palabras_clave: data.palabras_clave,
             repositorio_url:
@@ -373,13 +374,16 @@ export default function SubirTesisPage() {
               Período académico
               <select
                 aria-label="Período académico"
+                required
                 value={form.periodo}
                 onChange={(e) => cambiar("periodo", e.target.value)}
               >
-                <option value="1">Primer semestre</option>
-                <option value="2">Segundo semestre</option>
+                <option value="" disabled>Selecciona un período</option>
+                {PERIODOS.map(({ id, nombre }) => (
+                  <option key={id} value={id}>{nombre}</option>
+                ))}
               </select>
-              <small>Semestre del año en que se presentó la tesis</small>
+              <small>Período del año en que se presentó la tesis</small>
               {err("periodo")}
             </label>
             {input("profesor_guia", "Profesor guía", {
@@ -561,9 +565,7 @@ export default function SubirTesisPage() {
                 <dt>Período académico</dt>
                 <dd>
                   {form.anio} ·{" "}
-                  {form.periodo === "1"
-                    ? "Primer semestre"
-                    : "Segundo semestre"}
+                  {PERIODOS.find((p) => p.id === form.periodo)?.nombre}
                 </dd>
               </div>
               <div>

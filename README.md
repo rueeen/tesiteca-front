@@ -60,7 +60,7 @@ Las llamadas se hacen en las páginas y los contextos correspondientes. `src/api
 
 El usuario tiene `estado_cuenta`, `nombre_completo`, `email`, `rol` y relaciones anidadas `carrera`, `area` y `sede` (pueden ser null). Los listados de tesis tienen autores como strings. El detalle y las listas privadas usan `autores: [{nombre_completo, email}]`, `observacion_revision`, `estado_nombre`, `num_paginas`, `creado`, `actualizado` y `subido_por.nombre_completo`. Los flags `puede_editar`, `puede_revisar` y `puede_reenviar` controlan las acciones visibles.
 
-La escritura multipart usa `periodo` (1 o 2, junto con `anio`), `tipo` (código), `carrera` (id), `profesor_guia` (texto), `palabras_clave` separadas por comas, `autores` como JSON, `pdf`, `repositorio_url` si está permitido y tiene valor, y `publicar` solo para revisores. No envía `sede`: el backend usa la del usuario. Los materiales usan `titulo`, `descripcion`, `solo_carrera`, `restringido`; `url` puede faltar si están restringidos. La autorización, la marca de agua y el registro de lectura corresponden al backend.
+La escritura multipart usa `periodo` (1 para Otoño o 2 para Primavera, obligatorio junto con `anio`), `tipo` (código), `carrera` (id), `profesor_guia` (texto), `palabras_clave` separadas por comas, `autores` como JSON, `pdf`, `repositorio_url` si está permitido y tiene valor, y `publicar` solo para revisores. No envía `sede`: el backend usa la del usuario. Los materiales usan `titulo`, `descripcion`, `solo_carrera`, `restringido`; `url` puede faltar si están restringidos. La autorización, la marca de agua y el registro de lectura corresponden al backend.
 
 ## Sesión y notificaciones
 
@@ -68,7 +68,7 @@ El access JWT vive únicamente en memoria; el backend guarda el refresh en cooki
 
 La renovación comparte una sola promesa ante 401 concurrentes y se programa 60 segundos antes del vencimiento con actividad reciente y pestaña visible. BroadcastChannel transmite solo eventos de login/logout. El logout voluntario termina en `/login`; una expiración conserva `next`, validado como ruta interna.
 
-Las carreras incluyen `nivel_formacion` y `duracion_semestres`; las sedes incluyen ciudad y región. La biblioteca conserva nivel, región y sede en la URL. Los selects de sede agrupan por región en el orden geográfico del catálogo. El período se lee como `{id, nombre}` y `periodo_texto`.
+Las carreras incluyen `nivel_formacion` y `duracion_semestres`; las sedes incluyen ciudad y región. La biblioteca conserva nivel, región y sede en la URL. Los selects de sede agrupan por región en el orden geográfico del catálogo. El período se lee como `{id, nombre}` y `periodo_texto` (por ejemplo, `2026 · Otoño`). Si una tesis antigua tiene `periodo: null`, se muestra solo el año y al editar se debe elegir un período antes de guardar.
 
 El polling consulta el resumen cada 30 segundos solo con la pestaña visible; usa `desde_id` cuando hay novedades, deduplica y conserva las diez más recientes. Un 502/503/504 no muestra toast: reintenta con backoff hasta 120 segundos y vuelve a 30 tras recuperarse. Para aprobadores, el mismo ciclo actualiza `/solicitudes/resumen/` y su badge; las notificaciones `SOLICITUD_ACCESO` abren `/solicitudes`. El transporte WS por ticket se conserva para desarrollo y futuros planes que lo soporten, pero está desactivado en el build de producción.
 
