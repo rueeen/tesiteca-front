@@ -307,7 +307,7 @@ module.exports = async function probarCuentas(browser, base) {
       await resumen.getByRole("button", { name: "Leer más" }).count(),
       0,
     );
-    await page.getByText("2026 · Primer semestre", { exact: true }).waitFor();
+    await page.getByText("2026 · Otoño", { exact: true }).waitFor();
     state.detalle.resumen =
       "Este texto representa un párrafo extenso sobre una investigación académica. ".repeat(
         70,
@@ -329,6 +329,23 @@ module.exports = async function probarCuentas(browser, base) {
         .getAttribute("aria-expanded"),
       "false",
     );
+
+    state.detalle.periodo = null;
+    state.detalle.periodo_texto = "2026";
+    await page.goto(base + "/tesis/7/editar");
+    const periodo = page.getByLabel("Período académico");
+    assert.equal(await periodo.inputValue(), "");
+    assert.equal(
+      await periodo.locator("option:checked").textContent(),
+      "Selecciona un período",
+    );
+    const continuar = page.getByRole("button", { name: "Continuar" });
+    await continuar.click();
+    assert.equal(await periodo.evaluate((el) => el.validity.valueMissing), true);
+    await periodo.selectOption({ label: "Primavera" });
+    assert.equal(await periodo.inputValue(), "2");
+    for (let paso = 0; paso < 4; paso++) await continuar.click();
+    await page.getByText("2026 · Primavera", { exact: true }).waitFor();
     assert.deepEqual(errores, []);
     console.log(
       "PASS cuentas: registro, validación, recuperación, contraseña, permisos, solicitudes, sedes, período y resumen.",
